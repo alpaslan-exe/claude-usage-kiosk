@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code Usage</title>
+<style>
+  :root{color-scheme:dark; --clay:#DD775B}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1000px 500px at 50% -20%,#20142e,#0b1020 62%);
+    color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{height:100vh;display:flex;flex-direction:column;padding:2.4vh 2.6vw;gap:1.8vh}
+  .top{display:flex;align-items:center;gap:20px;flex:0 0 auto}
+  .top h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:.3px}
+  .top .sub{color:#93a4bf;font-size:.9rem;margin-top:3px}
+  .plan{margin-left:auto;text-align:right}
+  .plan .badge{display:inline-block;background:#2a1c14;border:1px solid #DD775B55;color:#f0a683;font-weight:700;padding:6px 14px;border-radius:999px;font-size:.95rem}
+  .plan .badge.warn{background:#2e2410;border-color:#f0a68355;color:#f0a683}
+  .plan .badge.alarm{background:#3a1414;border-color:#f8717155;color:#f87171}
+  .plan .tiny{color:#6b7794;font-size:.72rem;margin-top:5px}
+  /* Clawd — the crab */
+  .stage{width:150px;height:130px;position:relative;flex:0 0 auto}
+  .crab{position:absolute;left:50%;margin-left:-56px;bottom:10px;transform-origin:50% 100%;animation:crabdance var(--tempo,1s) ease-in-out infinite}
+  .crab.warn{animation:alert 1.3s ease-in-out infinite;filter:drop-shadow(0 0 6px #f0a68366)}
+  .crab.panic{animation:tremble .16s linear infinite;filter:drop-shadow(0 0 9px #f8717199)}
+  .shadow{position:absolute;left:50%;bottom:2px;width:92px;height:14px;margin-left:-46px;border-radius:50%;background:#0006;filter:blur(3px);animation:squash var(--tempo,1s) ease-in-out infinite}
+  .leg,.stalk,.eye{transform-box:fill-box}
+  .leg{animation:scuttle var(--tempo,1s) ease-in-out infinite}
+  .claw{transform-box:view-box;animation:clawwave var(--tempo,1s) ease-in-out infinite}
+  .crab.panic .claw{animation:clawpanic .2s linear infinite}
+  .stalk{transform-origin:bottom center;animation:stalkwiggle 2.2s ease-in-out infinite}
+  .eye{transform-origin:center;animation:blink 4.6s infinite}
+  .sweat{animation:sweat 1.1s ease-in infinite}
+  @keyframes crabdance{0%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-9px) rotate(3deg)}50%{transform:translateY(0) rotate(-2deg)}75%{transform:translateY(-6px) rotate(2deg)}100%{transform:translateY(0) rotate(-3deg)}}
+  @keyframes tremble{0%{transform:translate(-2px,0) rotate(-2deg)}50%{transform:translate(2px,-1px) rotate(2deg)}100%{transform:translate(-2px,0) rotate(-2deg)}}
+  @keyframes alert{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+  @keyframes scuttle{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+  @keyframes clawwave{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+  @keyframes clawpanic{0%,100%{transform:translateY(-9px) rotate(-10deg)}50%{transform:translateY(-12px) rotate(10deg)}}
+  @keyframes stalkwiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+  @keyframes squash{0%,50%,100%{transform:scaleX(1);opacity:.55}25%,75%{transform:scaleX(.74);opacity:.35}}
+  @keyframes sweat{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(20px);opacity:0}}
+  /* gauges */
+  .gauges{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:2.2vw;min-height:0}
+  .gcard{background:#111827;border:1px solid #1f2937;border-radius:20px;padding:2vh 2vw;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gcard h2{margin:0 0 1.2vh;font-size:1.05rem;font-weight:700;color:#cdd8ee;align-self:flex-start}
+  .ring{position:relative;width:min(26vh,220px);aspect-ratio:1}
+  .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .big{font-size:2.9rem;font-weight:800;line-height:1}
+  .ring .unit{color:#93a4bf;font-size:.9rem;margin-top:2px}
+  .ring .pct{font-size:1.1rem;font-weight:800;margin-top:6px}
+  .gfoot{margin-top:1.4vh;color:#aab6d0;font-size:.95rem;text-align:center}
+  .gfoot b{color:#e6edf3}.warn{color:#f0a683}
+  .strip{flex:0 0 auto;display:grid;grid-template-columns:1fr;gap:2vw}
+  .scard{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:1.4vh 1.4vw}
+  .scard h3{margin:0 0 1vh;font-size:.85rem;color:#93a4bf;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .pace{display:grid;grid-template-columns:70px 1fr auto;gap:14px;align-items:center;margin-bottom:1.6vh;font-size:1rem}
+  .pace:last-child{margin-bottom:0}
+  .pace .lbl{color:#cdd8ee;font-weight:600}
+  .pace .track{position:relative;height:13px;background:#0c1322;border-radius:7px}
+  .pace .fill{height:100%;border-radius:7px}
+  .pace .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e6edf3cc;border-radius:1px}
+  .pace .mark::after{content:"clock";position:absolute;top:-15px;left:-14px;font-size:.6rem;color:#8595b3}
+  .pace .verdict{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+  .mrow{display:flex;align-items:center;gap:10px;margin-bottom:.9vh;font-size:.9rem}
+  .mrow .n{width:130px;color:#dbe4f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .t{flex:1;height:7px;background:#0c1322;border-radius:5px;overflow:hidden}
+  .mrow .f{height:100%;background:linear-gradient(90deg,#e0916f,#c65f3f);border-radius:5px}
+  .mrow .m{color:#93a4bf;font-variant-numeric:tabular-nums;width:64px;text-align:right}
+  .kv{display:flex;justify-content:space-between;padding:.6vh 0;font-size:.92rem;border-bottom:1px solid #1a2233}
+  .kv:last-child{border-bottom:0}.kv span{color:#93a4bf}.ok{color:#34d399}.bad{color:#f87171}.muted{color:#64748b}
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="/vendor/react.production.min.js"></script>
+  <script src="/vendor/react-dom.production.min.js"></script>
+  <script src="/vendor/htm.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
